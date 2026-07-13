@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Digital Marketing Assistant
 
 A comprehensive web application for digital marketing management and optimization.
@@ -27,3 +28,6 @@ A comprehensive web application for digital marketing management and optimizatio
 ```bash
 git clone https://github.com/yourusername/digital_marketing_assistant.git
 cd digital_marketing_assistant
+=======
+# Digital_Marketing
+>>>>>>> 2372d26855f06204b6e9994ec4aa0cc070a034b7
