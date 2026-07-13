@@ -1,0 +1,12 @@
+Flask==2.3.2
+Flask-SQLAlchemy==3.0.5
+Werkzeug==2.3.6
+joblib==1.3.1
+numpy==1.24.3
+pandas==2.0.3
+scikit-learn==1.3.0
+nltk==3.8.1
+textblob==0.17.1
+python-dotenv==1.0.0
+bcrypt==4.0.1
+pymysql==1.0.2   # Only if using MySQL

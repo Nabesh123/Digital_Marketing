@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>SEO Analysis</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">...</nav>
+        <main class="main-content">
+            <header><h1>SEO Content Analysis</h1></header>
+            <div class="seo-container">
+                <div class="card"><h3>Content Analysis</h3>
+                    <form method="POST" action="{{ url_for('seo') }}">
+                        <div class="form-group"><label>Content</label><textarea name="content" rows="8">{{ request.form.get('content', '') }}</textarea></div>
+                        <button type="submit" class="btn btn-primary">Analyze SEO</button>
+                    </form>
+                </div>
+                {% if seo_result %}
+                <div class="card"><h3>Results</h3>
+                    <div class="seo-stats"><div class="seo-stat"><h4>Word Count</h4><p>{{ seo_result.word_count }}</p></div>
+                    <div class="seo-stat"><h4>Readability</h4><p>{{ "%.1f"|format(seo_result.readability_score) }}</p></div>
+                    <div class="seo-stat"><h4>Sentences</h4><p>{{ seo_result.sentence_count }}</p></div></div>
+                    <div class="seo-details"><h4>Keyword Density</h4><div class="keyword-list">{% for kw in seo_result.keyword_density[:10] %}<span class="keyword-tag">{{ kw.keyword }} ({{ kw.density }}%)</span>{% endfor %}</div>
+                    <h4>Suggestions</h4><ul>{% for s in seo_result.suggestions %}<li>{{ s }}</li>{% endfor %}</ul></div>
+                </div>
+                <div class="card"><h3>Extracted Keywords</h3><div class="keyword-list">{% for kw in keywords[:15] %}<span class="keyword-tag">{{ kw.keyword }} ({{ kw.count }})</span>{% endfor %}</div></div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

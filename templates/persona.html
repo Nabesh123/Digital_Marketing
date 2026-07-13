@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Persona</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">...</nav>
+        <main class="main-content">
+            <header><h1>Buyer Persona Generator</h1></header>
+            <div class="persona-container">
+                {% if personas %}{% for p in personas %}
+                <div class="persona-card">
+                    <div class="persona-header"><h2>{{ p.name }}</h2><span class="persona-badge">{{ p.age_range }}</span></div>
+                    <div class="persona-details">
+                        <div class="persona-section"><h4>Demographics</h4><p>Age: {{ p.age_range }}</p><p>Income: {{ p.income_level }}</p><p>Education: {{ p.education }}</p></div>
+                        <div class="persona-section"><h4>Interests</h4><ul>{% for i in p.interests %}<li>{{ i }}</li>{% endfor %}</ul></div>
+                        <div class="persona-section"><h4>Pain Points</h4><ul>{% for pp in p.pain_points %}<li>{{ pp }}</li>{% endfor %}</ul></div>
+                        <div class="persona-section"><h4>Description</h4><p>{{ p.description }}</p></div>
+                        <div class="persona-section"><h4>Marketing Approach</h4><ul>{% for a in p.marketing_approach %}<li>{{ a }}</li>{% endfor %}</ul></div>
+                    </div>
+                </div>
+                {% endfor %}{% else %}<div class="card"><p>No personas generated. Create a business with target audience.</p></div>{% endif %}
+            </div>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

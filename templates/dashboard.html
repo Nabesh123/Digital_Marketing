@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2><span>📊</span> DMA</h2>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('dashboard') }}" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('business') }}"><i class="fas fa-building"></i> Business</a></li>
+                <li><a href="{{ url_for('persona') }}"><i class="fas fa-user-tie"></i> Persona</a></li>
+                <li><a href="{{ url_for('seo') }}"><i class="fas fa-magnifying-glass-chart"></i> SEO Analysis</a></li>
+                <li><a href="{{ url_for('content') }}"><i class="fas fa-pen-fancy"></i> Content Generator</a></li>
+                <li><a href="{{ url_for('budget') }}"><i class="fas fa-wallet"></i> Budget Optimizer</a></li>
+                <li><a href="{{ url_for('prediction') }}"><i class="fas fa-robot"></i> Prediction</a></li>
+                <li><a href="{{ url_for('sentiment') }}"><i class="fas fa-face-smile"></i> Sentiment Analysis</a></li>
+                {% if session.is_admin %}
+                <li><a href="{{ url_for('admin') }}"><i class="fas fa-user-shield"></i> Admin</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header with toggle for mobile -->
+            <header class="header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome back, {{ session.username }}!</p>
+                </div>
+                <div class="header-right">
+                    <button onclick="toggleSidebar()" class="btn btn-secondary" style="display:none;" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <span><i class="fas fa-bell" style="color:#667eea; font-size:20px;"></i></span>
+                </div>
+            </header>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-bullhorn"></i></div>
+                    <h3>Total Campaigns</h3>
+                    <div class="stat-number">{{ total_campaigns }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-play-circle"></i></div>
+                    <h3>Active Campaigns</h3>
+                    <div class="stat-number">{{ active_campaigns }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <h3>Total Budget</h3>
+                    <div class="stat-number">${{ "%.2f"|format(total_budget or 0) }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-store"></i></div>
+                    <h3>Businesses</h3>
+                    <div class="stat-number">{{ businesses|length }}</div>
+                </div>
+            </div>
+
+            <!-- Recent Content -->
+            <div class="content-grid">
+                <div class="card">
+                    <h3><i class="fas fa-clock" style="color:#667eea;"></i> Recent Campaigns</h3>
+                    {% if campaigns %}
+                    <table class="campaign-table">
+                        <thead>
+                            <tr><th>Name</th><th>Type</th><th>Budget</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for c in campaigns[-5:] %}
+                            <tr>
+                                <td>{{ c.name }}</td>
+                                <td>{{ c.type }}</td>
+                                <td>${{ "%.2f"|format(c.budget or 0) }}</td>
+                                <td><span class="status {{ c.status }}">{{ c.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>No campaigns yet. <a href="{{ url_for('prediction') }}">Create one!</a></p>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-chart-line" style="color:#667eea;"></i> Recent Predictions</h3>
+                    {% if predictions %}
+                    <table class="prediction-table">
+                        <thead>
+                            <tr><th>Campaign</th><th>ROI</th><th>Reach</th><th>Confidence</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for p in predictions[:5] %}
+                            <tr>
+                                <td>Campaign #{{ p.campaign_id }}</td>
+                                <td>{{ "%.1f"|format(p.predicted_roi or 0) }}%</td>
+                                <td>{{ p.predicted_reach }}</td>
+                                <td>{{ "%.0f"|format((p.confidence_score or 0) * 100) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>No predictions yet. <a href="{{ url_for('prediction') }}">Make one!</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+        // Show/hide mobile menu toggle
+        window.addEventListener('resize', function() {
+            const toggle = document.getElementById('menuToggle');
+            if (window.innerWidth <= 992) {
+                toggle.style.display = 'inline-block';
+            } else {
+                toggle.style.display = 'none';
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        });
+        // Initial check
+        if (window.innerWidth <= 992) {
+            document.getElementById('menuToggle').style.display = 'inline-block';
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

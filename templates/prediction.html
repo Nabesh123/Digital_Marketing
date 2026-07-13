@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Prediction</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">...</nav>
+        <main class="main-content">
+            <header><h1>Campaign Prediction</h1></header>
+            <div class="prediction-container">
+                <div class="card"><h3>Create Campaign & Predict</h3>
+                    <form method="POST" action="{{ url_for('prediction') }}">
+                        <div class="form-group"><label>Campaign Name</label><input type="text" name="campaign_name" required></div>
+                        <div class="form-group"><label>Business</label><select name="business_id" required><option value="">Select</option>{% for b in businesses %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></div>
+                        <div class="form-group"><label>Budget ($)</label><input type="number" name="budget" step="0.01" required></div>
+                        <div class="form-group"><label>Estimated Reach</label><input type="number" name="reach" required></div>
+                        <div class="form-group"><label>Expected Engagement Rate (%)</label><input type="number" name="engagement_rate" step="0.1" required></div>
+                        <button type="submit" class="btn btn-primary">Predict</button>
+                    </form>
+                </div>
+                {% if prediction %}
+                <div class="card prediction-results"><h3>Results</h3>
+                    <div class="prediction-stats"><div class="prediction-stat"><h4>Predicted ROI</h4><p class="stat-value">{{ "%.1f"|format(prediction.roi) }}%</p></div>
+                    <div class="prediction-stat"><h4>Predicted Reach</h4><p class="stat-value">{{ prediction.reach }}</p></div>
+                    <div class="prediction-stat"><h4>Confidence</h4><p class="stat-value">{{ "%.0f"|format(prediction.confidence * 100) }}%</p></div></div>
+                    <p>{{ prediction.message }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
